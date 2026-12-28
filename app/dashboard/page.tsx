@@ -5,8 +5,9 @@ import { createClient } from '@/lib/supabase/server'
 import TrackerForm from '@/components/TrackerForm'
 import TrackerChart from '@/components/TrackerChart'
 import LogoutButton from '@/components/LogoutButton'
+import ProjectsManager from '@/components/ProjectsManager'
+import EntryList from '@/components/EntryList'
 
-// Nothing here reads cookies or data, so it can be prerendered
 export default function DashboardPage() {
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-6">
@@ -19,7 +20,6 @@ export default function DashboardPage() {
   )
 }
 
-// Everything that depends on the visitor stays inside <Suspense>
 async function DashboardContent() {
   await connection()
 
@@ -36,30 +36,45 @@ async function DashboardContent() {
         <h1 className="text-xl font-bold text-gray-900">Writer Tracker</h1>
         <LogoutButton />
       </header>
-      <TrackerForm userId={user.id} />
-      <Suspense fallback={<p className="text-gray-600">Loading chart...</p>}>
-        <ChartSection userId={user.id} />
+      <Suspense fallback={<p className="text-gray-600">Loading your data...</p>}>
+        <TrackerData userId={user.id} />
       </Suspense>
     </>
   )
 }
 
-async function ChartSection({ userId }: { userId: string }) {
+async function TrackerData({ userId }: { userId: string }) {
   // Safe here: connection() above means this runs only on a real visit
   const since = new Date()
-  since.setDate(since.getDate() - 91) // 90 days plus a time zone margin
+  since.setDate(since.getDate() - 91)
 
   const supabase = await createClient()
-  const { data, error } = await supabase
-    .from('entries')
-    .select('date, words, chars')
-    .eq('user_id', userId)
-    .gte('date', since.toISOString().slice(0, 10))
-    .order('date', { ascending: false })
+  const [entries, projects] = await Promise.all([
+    supabase
+      .from('entries')
+      .select('id, date, words, chars, project_id')
+      .eq('user_id', userId)
+      .gte('date', since.toISOString().slice(0, 10))
+      .order('date', { ascending: false })
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('projects')
+      .select('id, name')
+      .eq('user_id', userId)
+      .order('created_at'),
+  ])
 
+  const error = entries.error ?? projects.error
   if (error) {
-    return <p className="text-red-600">Could not load entries: {error.message}</p>
+    return <p className="text-red-600">Could not load data: {error.message}</p>
   }
 
-  return <TrackerChart entries={data ?? []} />
+  return (
+    <>
+      <TrackerForm userId={userId} projects={projects.data ?? []} />
+      <TrackerChart entries={entries.data ?? []} />
+      <ProjectsManager userId={userId} projects={projects.data ?? []} />
+      <EntryList entries={entries.data ?? []} projects={projects.data ?? []} />
+    </>
+  )
 }
