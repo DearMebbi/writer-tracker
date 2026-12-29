@@ -74,7 +74,7 @@ export default function EntryList({
 
   return (
     <section className="space-y-4 rounded-2xl bg-white p-4 text-gray-900 shadow">
-      <h2 className="font-semibold">Entries (last 90 days)</h2>
+      <h2 className="font-semibold">Entries</h2>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {dates.length === 0 && (
         <p className="text-gray-600">No entries yet — log your first day</p>

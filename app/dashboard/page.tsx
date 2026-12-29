@@ -59,7 +59,7 @@ async function TrackerData({ userId }: { userId: string }) {
       .gte('date', since.toISOString().slice(0, 10))
       .order('date', { ascending: false })
       .order('created_at', { ascending: false }),
-    supabase.from('projects').select('id, name').eq('user_id', userId).order('created_at'),
+    supabase.from('projects').select('id, name, status').eq('user_id', userId).order('created_at'),
   ])
 
   const error = entries.error ?? projects.error
