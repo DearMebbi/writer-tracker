@@ -33,7 +33,9 @@ async function DashboardContent() {
   return (
     <>
       <header className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-gray-900">Writer Tracker</h1>
+        <h1 className="text-xl font-bold text-gray-900">
+          Писака <span className="text-xs font-normal text-gray-400">v0.1.0</span>
+        </h1>
         <LogoutButton />
       </header>
       <Suspense fallback={<p className="text-gray-600">Loading your data...</p>}>
@@ -57,11 +59,7 @@ async function TrackerData({ userId }: { userId: string }) {
       .gte('date', since.toISOString().slice(0, 10))
       .order('date', { ascending: false })
       .order('created_at', { ascending: false }),
-    supabase
-      .from('projects')
-      .select('id, name')
-      .eq('user_id', userId)
-      .order('created_at'),
+    supabase.from('projects').select('id, name').eq('user_id', userId).order('created_at'),
   ])
 
   const error = entries.error ?? projects.error

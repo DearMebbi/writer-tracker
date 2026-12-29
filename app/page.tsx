@@ -1,69 +1,89 @@
-import Image from "next/image";
+import { Suspense } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import { connection } from 'next/server'
+import { createClient } from '@/lib/supabase/server'
 
-export default function Home() {
+// Replace these two addresses with your real links
+const TELEGRAM_URL = 'https://t.me/ya_pisaka'
+const VK_URL = 'https://vk.com/ya_pisaka'
+
+const features = [
+  'Слова и символы за каждый день',
+  'Графики за 7, 14 и 30 дней',
+  'Авторские стрики',
+  'Несколько проектов (книг)',
+  'Редактирование и удаление записей',
+]
+
+const buttonClass =
+  'inline-block rounded-lg bg-indigo-600 px-8 py-3 font-semibold text-white hover:bg-indigo-700'
+
+export default function HomePage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
+    <div className="flex min-h-screen flex-col bg-gray-50 text-gray-900">
+      <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col items-center justify-center gap-8 px-4 py-10 md:flex-row md:justify-between">
         <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+          src="/mascot-large.png"
+          alt="Маскот Писаки"
+          width={320}
+          height={320}
+          preload
+          className="h-auto w-56 max-w-full md:order-2 md:w-80"
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+        <div className="max-w-md text-center md:text-left">
+          <h1 className="text-4xl font-bold sm:text-5xl">✒️ Писака</h1>
+          <p className="mt-3 text-lg text-gray-600">
+            Трекер для писателей
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          <ul className="mt-6 inline-block space-y-2 text-left">
+            {features.map((feature) => (
+              <li key={feature} className="flex gap-2">
+                <span className="text-indigo-600">✓</span>
+                {feature}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-8">
+            <Suspense fallback={<Link href="/login" className={buttonClass}>Войти</Link>}>
+              <StartButton />
+            </Suspense>
+          </div>
         </div>
       </main>
+
+      <footer className="flex flex-wrap items-center justify-center gap-4 border-t border-gray-200 px-4 py-6 text-sm text-gray-600">
+        <Image
+          src="/mascot-small.png"
+          alt="Маскот Писаки"
+          width={80}
+          height={80}
+          className="h-auto w-16"
+        />
+        <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className="underline">
+          Telegram
+        </a>
+        <a href={VK_URL} target="_blank" rel="noopener noreferrer" className="underline">
+          ВКонтакте
+        </a>
+        <span className="text-gray-400">v0.1.0</span>
+      </footer>
     </div>
-  );
+  )
+}
+
+async function StartButton() {
+  await connection()
+
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  return (
+    <Link href={user ? '/dashboard' : '/login'} className={buttonClass}>
+      {user ? 'Открыть трекер' : 'Войти'}
+    </Link>
+  )
 }

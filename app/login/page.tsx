@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type SubmitEvent } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
 export default function LoginPage() {
@@ -11,13 +11,11 @@ export default function LoginPage() {
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).has('error')) {
-      setError(
-        'That login link did not work. Request a new one and open it in this same browser.'
-      )
+      setError('That login link did not work. Request a new one and open it in this same browser.')
     }
   }, [])
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault()
     setLoading(true)
     setError('')
@@ -25,9 +23,7 @@ export default function LoginPage() {
     const supabase = createClient()
     const { error } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
     })
 
     setLoading(false)
@@ -41,33 +37,20 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
       <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-md sm:p-8">
-        <h1 className="mb-6 text-center text-2xl font-bold text-gray-900">
-          Writer Tracker
-        </h1>
+        <h1 className="mb-6 text-center text-2xl font-bold text-gray-900">Писака</h1>
 
         {sent ? (
           <div className="text-center">
-            <p className="text-lg font-semibold text-green-700">
-              Check your email
-            </p>
-            <p className="mt-2 break-words text-sm text-gray-600">
-              We sent a login link to {email}.
-            </p>
-            <button
-              type="button"
-              onClick={() => setSent(false)}
-              className="mt-4 text-sm text-indigo-600 underline"
-            >
+            <p className="text-lg font-semibold text-green-700">Check your email</p>
+            <p className="mt-2 break-words text-sm text-gray-600">We sent a login link to {email}.</p>
+            <button type="button" onClick={() => setSent(false)} className="mt-4 text-sm text-indigo-600 underline">
               Use a different email
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label
-                htmlFor="email"
-                className="mb-1 block text-sm font-medium text-gray-700"
-              >
+              <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
                 Email
               </label>
               <input
