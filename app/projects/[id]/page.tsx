@@ -54,6 +54,11 @@ async function ProjectContent({ params }: { params: Promise<{ id: string }> }) {
     if (data.length < 1000) break
   }
 
+  const { data: allProjects } = await supabase
+  .from('projects')
+  .select('id, name')
+  .eq('user_id', user.id)
+  .order('created_at')
   const totalWords = entries.reduce((sum, e) => sum + e.words, 0)
   const totalChars = entries.reduce((sum, e) => sum + e.chars, 0)
   const goals = [
@@ -92,7 +97,7 @@ async function ProjectContent({ params }: { params: Promise<{ id: string }> }) {
 
       <ProjectSettings key={project.id} project={project} />
       <TrackerChart entries={entries} />
-      <EntryList entries={entries} projects={[project]} />
+      <EntryList entries={entries} projects={allProjects ?? []} />
     </>
   )
 }

@@ -1,4 +1,5 @@
 import { Suspense } from 'react'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
@@ -7,6 +8,7 @@ import TrackerChart from '@/components/TrackerChart'
 import LogoutButton from '@/components/LogoutButton'
 import ProjectsManager from '@/components/ProjectsManager'
 import EntryList from '@/components/EntryList'
+import SponsorLine from '@/components/SponsorLine'
 
 export default function DashboardPage() {
   return (
@@ -27,17 +29,35 @@ async function DashboardContent() {
   const {
     data: { user },
   } = await supabase.auth.getUser()
-
   if (!user) redirect('/login')
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('username, display_name, avatar_emoji')
+    .eq('id', user.id)
+    .maybeSingle()
+  const name = profile?.display_name || profile?.username
 
   return (
     <>
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-gray-900">
-          Писака <span className="text-xs font-normal text-gray-400">v0.1.0</span>
-        </h1>
+      <header className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-gray-900">
+            Писака <span className="text-xs font-normal text-gray-400">v0.1.0</span>
+          </h1>
+          <SponsorLine />
+        </div>
         <LogoutButton />
       </header>
+
+      <Link href="/profile" className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xl">
+          {profile?.avatar_emoji || '🙂'}
+        </span>
+        <span className="min-w-0 break-words text-gray-900">{name ? `Привет, ${name}` : 'Привет!'}</span>
+        <span className="text-sm text-indigo-600">Профиль</span>
+      </Link>
+
       <Suspense fallback={<p className="text-gray-600">Loading your data...</p>}>
         <TrackerData userId={user.id} />
       </Suspense>
@@ -63,9 +83,7 @@ async function TrackerData({ userId }: { userId: string }) {
   ])
 
   const error = entries.error ?? projects.error
-  if (error) {
-    return <p className="text-red-600">Could not load data: {error.message}</p>
-  }
+  if (error) return <p className="text-red-600">Could not load data: {error.message}</p>
 
   return (
     <>

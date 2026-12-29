@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
+import SponsorLine from '@/components/SponsorLine'
 import { connection } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 
@@ -34,6 +35,7 @@ export default function HomePage() {
 
         <div className="max-w-md text-center md:text-left">
           <h1 className="text-4xl font-bold sm:text-5xl">✒️ Писака</h1>
+          <SponsorLine />
           <p className="mt-3 text-lg text-gray-600">
             Трекер для писателей
           </p>
