@@ -32,7 +32,7 @@ async function ProjectContent({ params }: { params: Promise<{ id: string }> }) {
 
   const { data: project } = await supabase
     .from('projects')
-    .select('id, name, description, url, status, goal_words, goal_chars')
+    .select('id, name, description, url, status, goal_words, goal_chars, initial_words, initial_chars')
     .eq('id', id)
     .eq('user_id', user.id)
     .maybeSingle()
@@ -55,15 +55,22 @@ async function ProjectContent({ params }: { params: Promise<{ id: string }> }) {
   }
 
   const { data: allProjects } = await supabase
-  .from('projects')
-  .select('id, name')
-  .eq('user_id', user.id)
-  .order('created_at')
-  const totalWords = entries.reduce((sum, e) => sum + e.words, 0)
-  const totalChars = entries.reduce((sum, e) => sum + e.chars, 0)
+    .from('projects')
+    .select('id, name')
+    .eq('user_id', user.id)
+    .order('created_at')
+
+  // Tracked: only what was logged in the tracker
+  const trackedWords = entries.reduce((sum, e) => sum + e.words, 0)
+  const trackedChars = entries.reduce((sum, e) => sum + e.chars, 0)
+  // Progress: tracked plus what was written before tracking
+  const progressWords = trackedWords + project.initial_words
+  const progressChars = trackedChars + project.initial_chars
+  const authorSheets = (progressChars / 40000).toFixed(2)
+
   const goals = [
-    { label: 'Words', total: totalWords, goal: project.goal_words },
-    { label: 'Characters', total: totalChars, goal: project.goal_chars },
+    { unit: 'слов', total: progressWords, goal: project.goal_words },
+    { unit: 'символов', total: progressChars, goal: project.goal_chars },
   ]
 
   return (
@@ -79,20 +86,25 @@ async function ProjectContent({ params }: { params: Promise<{ id: string }> }) {
       )}
 
       <section className="space-y-3 rounded-2xl bg-white p-4 text-gray-900 shadow">
-        <p>{totalWords} words · {totalChars} characters</p>
-        <p className="font-semibold">{(totalChars / 40000).toFixed(2)} авторского листа</p>
-        {goals.map(({ label, total, goal }) => {
+        <p>В трекере: {trackedWords} слов / {trackedChars} символов</p>
+        <p>До трекинга: {project.initial_words} слов / {project.initial_chars} символов</p>
+        {goals.map(({ unit, total, goal }) => {
           if (!goal) return null
           const percent = Math.floor((total / goal) * 100)
           return (
-            <div key={label}>
-              <p className="text-sm text-gray-600">{label}: {total} / {goal} ({percent}%)</p>
+            <div key={unit} className="space-y-1">
+              <p>Всего для прогресса: {total} {unit}</p>
               <div className="h-3 overflow-hidden rounded-full bg-gray-100">
                 <div className="h-full bg-indigo-600" style={{ width: `${Math.min(percent, 100)}%` }} />
               </div>
+              <p className="text-sm text-gray-600">{percent}% от цели {goal}</p>
             </div>
           )
         })}
+        <p className="font-semibold">
+          Авторских листов: {authorSheets}{' '}
+          <span className="text-sm font-normal text-gray-600">(включая уже написанное до трекинга)</span>
+        </p>
       </section>
 
       <ProjectSettings key={project.id} project={project} />
