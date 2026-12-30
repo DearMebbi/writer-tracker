@@ -29,7 +29,7 @@ async function ProfileContent() {
 
   const { data: profile, error } = await supabase
     .from('profiles')
-    .select('username, display_name, real_name, tg, vk, yt, boosty, avatar_emoji')
+    .select('username, display_name, real_name, tg, vk, yt, boosty, avatar_emoji, week_starts_on, flags_keep_streak')
     .eq('id', user.id)
     .single()
 

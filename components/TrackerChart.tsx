@@ -22,7 +22,7 @@ const buttonClass = (active: boolean) =>
 const shortDate = (key: string) =>
   fromKey(key).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
-export default function TrackerChart({ entries }: { entries: Entry[] }) {
+export default function TrackerChart({ entries, streakSlot }: { entries: Entry[]; streakSlot?: React.ReactNode }) {
   const today = useToday()
   const [period, setPeriod] = useState(7)
   const [metric, setMetric] = useState<Metric>('words')
@@ -53,8 +53,12 @@ export default function TrackerChart({ entries }: { entries: Entry[] }) {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl bg-white p-4 text-center shadow">
-        <p className="text-3xl font-bold text-gray-900">🔥 {streak}</p>
-        <p className="text-sm text-gray-600">day streak</p>
+      {streakSlot ?? (
+        <div className="rounded-2xl bg-white p-4 text-center shadow">
+          <p className="text-3xl font-bold text-gray-900">🔥 {streak}</p>
+          <p className="text-sm text-gray-600">day streak</p>
+        </div>
+      )}
       </div>
 
       <div className="space-y-3 rounded-2xl bg-white p-4 shadow">
